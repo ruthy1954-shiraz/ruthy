@@ -19,11 +19,10 @@
     <!-- פתיח השיר -->
     <div class="song-intro">
         <p>
-            השיר עוסק במרחב הפנימי שבין רגש לתגובה,
-            בין כאב לבין בחירה מודעת. הוא מתאר את היכולת
-            לעצור לרגע, להקשיב לקולות שבתוכנו, ולהבחין בין
-            פחדים והרגלים לבין האמת העמוקה של הנפש.
-            מתוך ההתבוננות נולדים חופש, צמיחה והבנה חדשה.
+            השיר עוסק במרחב הפנימי שבין מחשבה לתגובה,
+            בין רגש לבין בחירה מודעת. הוא מתאר את היכולת
+            לעצור לרגע לפני שמגיבים, להקשיב למה שמתרחש בפנים,
+            ולגלות שבתוך ההתבוננות נולדים חופש, צמיחה והבנה.
         </p>
     </div>
 
@@ -52,7 +51,7 @@
         הצמיחה מתחילה ברגע אחד:<br>
         ברגע שמפסיקה להוכיח.<br>
         אני מבינה,<br>
-        אני חיה.
+        אני חייה.
         </p>
 
     </div>
@@ -96,4 +95,113 @@
 
 <!-- מערכת ההערות -->
 <script type="module">
-    import { initNoteSystem, 
+    import { initNoteSystem, saveNoteToFirestore } from "../notes.js";
+
+    initNoteSystem(songId);
+
+    const waLink = document.getElementById("waLink");
+    const saveLink = document.getElementById("saveLink");
+    const phone = "972545305123";
+
+    saveLink.addEventListener("click", function() {
+
+        const name = document.getElementById("userName").value.trim();
+        const email = document.getElementById("userMail").value.trim();
+        const song = document.getElementById("userSong").value.trim();
+        const note = document.getElementById("userNote").value.trim();
+
+        if (!note) {
+            alert("אנא כתבו הערה לפני השמירה");
+            return;
+        }
+
+        const date = new Date().toLocaleString("he-IL");
+        const link = window.location.href;
+
+        saveNoteToFirestore(
+            name,
+            email,
+            song,
+            note,
+            songId,
+            date,
+            link
+        );
+    });
+
+    waLink.addEventListener("click", function() {
+
+        const name = document.getElementById("userName").value.trim();
+        const song = document.getElementById("userSong").value.trim();
+        const note = document.getElementById("userNote").value.trim();
+
+        const message =
+            `שם הכותב: ${name}\n` +
+            `שם השיר: ${song}\n` +
+            `הערה: ${note}`;
+
+        const encoded = encodeURIComponent(message);
+
+        window.open(
+            `<a href="https://wa.me/${phone}?text=${encoded}`" target="_blank" rel="noopener noreferrer" title="https://wa.me/${phone}?text=${encoded}`" class="fai-ChatInputEntity__text ___1711wv5 fyind8e f1tx3yz7 f1deo86v f1eh06m1 f1iescvh">https://wa.me/${phone}?text=${encoded}`</a>,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    });
+</script>
+
+<!-- שיתוף -->
+<script>
+function shareSong() {
+    if (navigator.share) {
+        navigator.share({
+            title: document.title,
+            text: "רציתי לשתף את השיר הזה:",
+            url: window.location.href
+        });
+    } else {
+        alert("הדפדפן לא תומך בשיתוף אוטומטי");
+    }
+}
+</script>
+
+<!-- פתיחה וסגירה של אזור ההערות -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const toggleBtn = document.querySelector(".toggle-notes");
+    const notesBox = document.querySelector(".notes-box");
+
+    toggleBtn.addEventListener("click", () => {
+
+        notesBox.classList.toggle("hidden");
+
+        toggleBtn.textContent = notesBox.classList.contains("hidden")
+            ? "הערות והארות"
+            : "הסתרת הערות";
+    });
+});
+</script>
+
+<!-- עיצוב פתיח -->
+<style>
+.song-intro {
+    background: #fff5f7;
+    border-right: 4px solid #e7b0bc;
+    padding: 18px 22px;
+    margin: 20px 0 25px 0;
+    border-radius: 8px;
+    font-size: 20px;
+    line-height: 1.8;
+    color: #7a3950;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.song-intro p {
+    margin: 0;
+    white-space: pre-line;
+}
+</style>
+
+</body>
+
